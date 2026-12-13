@@ -82,15 +82,16 @@ Simulink 的 9 个工具来自官方 [Simulink Agentic Toolkit](https://github.c
 
 | 组件 | 验证过的版本 |
 |---|---|
-| DeepSeek Harness 内核 | `0.2.1-rc.5`、`0.2.2-rc.1`、`0.2.2-rc.3`、`0.2.2-rc.5` |
+| DeepSeek Harness 内核 | `0.2.1-rc.5`、`0.2.2-rc.1`、`0.2.2-rc.3`、`0.2.2-rc.5`、`0.3.0-rc.1` |
 | MATLAB | R2024b（24.2.0.2712019） |
 | Simulink、Control System Toolbox | R2024b |
 | MATLAB MCP Server | v0.13.0 |
 | Simulink Agentic Toolkit 注册表 | 1.0.32 |
 
-本插件**刻意不声明** `engines.dsh` 范围，也不声明 `@deepseek-ai/dsh-*` peerDependencies：它只是
-配置型 bundle（两行 Loader 配置，依赖的都是稳定包），内核的兼容性门控不会跳过它。因此内核升级后
-应“实测验证”，而不是靠版本区间钉死：
+本插件声明 `engines.dsh: ^0.3.0-rc.1`，且不声明 `@deepseek-ai/dsh-*` peerDependencies：存在
+`engines.dsh` 时由它单独决定兼容性（peer 区间被忽略），区间外的内核会以 `incompatible-version`
+被拒绝，而不是挂上两行可能已改名的配置键。每次内核升级都应先按新版包源码复核两行配置，确认后再
+放宽区间。内核满足区间时，恢复步骤如下：
 
 ```text
 plugin_manager { action: "list_bundles" }                                    # 是否 enabled？
@@ -101,9 +102,10 @@ DSH 升级会重写 `dsh.profile.bundles`；没被重新列出的第三方 bundl
 于是工具与技能从会话里消失（包其实还在）。0.2.2-rc.1、0.2.2-rc.3 与 0.2.2-rc.5
 均复现，重新 enable 立即生效，不需要重装。
 
-0.2.2-rc.5 通过配置/清单重组验证：在 rc.5 内核上把本仓库装进一个临时 profile 后 bundle 被
-自动选中，`dsh --profile <name> --dump-config` 成功组合出两行及全部配置项；桌面 profile 重新
-enable 后的实际挂载仍需用户确认。
+0.3.0-rc.1 通过内核包源码核对验证：`dsh-mcp-client` 仍声明本 patch 用到的全部键
+（`src/config.ts`，`StdioSchema`），`dsh-skill-filesystem` 仍声明
+`providerName`/`includeDefaultRoots`/`customSkillDirs`（`src/index.ts`，`Config`），清单、locale
+与图标也仍满足 rc.1 的读取规则。桌面 profile 的实际挂载与 MATLAB 工具调用仍需用户确认。
 
 ## 技能
 
@@ -155,9 +157,9 @@ dsh-matlab-control/
 
 ## 状态与后续
 
-已通过配置重组在 DeepSeek Harness `0.2.2-rc.5` 上重新核对兼容性；工具面的最近一次实测在
-`0.2.2-rc.3`（MATLAB R2024b + Simulink + Control System Toolbox）。这是最小可用版本：模型搜索、
-批处理、报告导出、多 MATLAB 会话池等增强功能暂未包含。
+已按 DeepSeek Harness `0.3.0-rc.1` 的内核包源码重新核对兼容性（未做实际挂载）；工具面的最近一次
+实测在 `0.2.2-rc.3`（MATLAB R2024b + Simulink + Control System Toolbox）。这是最小可用版本：模型
+搜索、批处理、报告导出、多 MATLAB 会话池等增强功能暂未包含。
 
 ## 许可
 

@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.4 — 2026-12-13
+
+Kernel compatibility re-verification for DeepSeek Harness `0.3.0-rc.1`.
+
+- Re-verified the two Loader rows against the rc.1 package sources. `@deepseek-ai/dsh-mcp-client`
+  still accepts every key the patch sets — `transport: stdio`, `serverName`, `command`, `args`,
+  `toolCallTimeoutMs`, `maxInstructionBytes`, `failOnStartupError` (`src/config.ts`,
+  `StdioSchema`) — and `@deepseek-ai/dsh-skill-filesystem` still accepts `providerName`,
+  `includeDefaultRoots`, `customSkillDirs` (`src/index.ts`, `Config`). No used key was removed or
+  renamed; the new `startupTimeoutMs`, `reconnect`, `toolLoading`, `catalogDescriptionMaxLength`,
+  `env`, `cwd`, `expandTemplates` and `watch*` keys are optional and stay unset.
+- Re-verified the bundle metadata against the rc.1 readers: `plugin-manager` still installs and lists
+  a bundle through `dsh.bundle.patch` (`dsh-package-manifest/src/types.ts`, `DshBundleManifest`),
+  locale text is read from the exported `./locale/en.json` plus `meta.title`/`meta.description`
+  (`dsh-app-boot/src/package-meta.ts`), and the icon comes from the exported `./icon` (SVG, 661 bytes,
+  under the 256 KiB cap). No display or manifest field is newly required; `meta.detail` remains
+  optional and is still omitted in favour of the README fallback, and `./package.json` need not be
+  exported.
+- Checked the `v0.2.2-rc.5` → `v0.3.0-alpha.1` upgrade guides. None applies:
+  `bundle-row-package-selection` only changes rows whose bundle declares the package under
+  `dependencies`/`optionalDependencies` (this bundle declares neither, so its rows keep resolving
+  the kernel packages), and the `general-settings-group-slots`, `exec-host-rename`,
+  `working-directory-context-plugin`, `office-single-skill` and `client-ui-rewind-removed` guides
+  touch client UI or unrelated bundles.
+- `engines.dsh` is now `^0.3.0-rc.1`, following `dsh-version.md`: the running version is the lower
+  bound copied with its prerelease suffix, and `engines.dsh` alone decides compatibility. A kernel
+  outside the range is refused with `incompatible-version` instead of mounting rows whose keys may
+  have changed; widen the range only after re-checking the two rows against that kernel.
+- Version bumped to `0.1.4`; both READMEs extended with `0.3.0-rc.1` and updated to describe the new
+  version gate.
+- Verification limit: compatibility was re-verified from the rc.1 package sources and manifest
+  readers, not by a live mount; no MATLAB session or MCP server was started, so the 14
+  `mcp__matlab__*` tools and their results are not claimed for `0.3.0-rc.1`.
+
 ## 0.1.3 — 2026-11-20
 
 Kernel compatibility re-verification for DeepSeek Harness `0.2.2-rc.5`.

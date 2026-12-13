@@ -91,15 +91,17 @@ running `shareMATLABSession()` there.
 
 | Component | Tested versions |
 |---|---|
-| DeepSeek Harness kernel | `0.2.1-rc.5`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5` |
+| DeepSeek Harness kernel | `0.2.1-rc.5`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-rc.1` |
 | MATLAB | R2024b (24.2.0.2712019) |
 | Simulink, Control System Toolbox | R2024b |
 | MATLAB MCP Server | v0.13.0 |
 | Simulink Agentic Toolkit registry | 1.0.32 |
 
-The bundle deliberately declares **no** `engines.dsh` range and **no** `@deepseek-ai/dsh-*`
-peer dependencies: it is configuration-only (two Loader rows over stable packages), so the kernel's
-compatibility gate never skips it. Verify behaviour after a kernel upgrade instead of pinning a range:
+The bundle declares `engines.dsh: ^0.3.0-rc.1` and **no** `@deepseek-ai/dsh-*` peer dependencies.
+`engines.dsh` alone decides compatibility (peer ranges are ignored while it is present), so a kernel
+outside that range is refused with `incompatible-version` instead of mounting rows whose config keys
+may have changed. Re-verify the two rows against the new kernel's package sources on each bump, then
+widen the range. On a compatible kernel the recovery steps are:
 
 ```text
 plugin_manager { action: "list_bundles" }                                    # enabled?
@@ -111,10 +113,11 @@ as `enabled: false`, so the tools and skills disappear from the session even tho
 still installed. This happened on `0.2.2-rc.1`, `0.2.2-rc.3` and `0.2.2-rc.5`; re-enabling takes
 effect immediately and needs no reinstall.
 
-`0.2.2-rc.5` was re-verified by configuration/manifest recomposition: installing this checkout into
-a throwaway profile on the rc.5 kernel auto-selected the bundle, and
-`dsh --profile <name> --dump-config` composed both rows and every config key. Live mounting on a
-desktop profile after re-enabling remains for the user to confirm.
+`0.3.0-rc.1` was re-verified against the rc.1 kernel package sources: `dsh-mcp-client` still declares
+every key the patch sets (`src/config.ts`, `StdioSchema`), `dsh-skill-filesystem` still declares
+`providerName`/`includeDefaultRoots`/`customSkillDirs` (`src/index.ts`, `Config`), and the manifest,
+locale and icon still satisfy the rc.1 readers. Live mounting on a desktop profile and a MATLAB tool
+call remain for the user to confirm.
 
 ## Skills
 
@@ -166,9 +169,9 @@ dsh-matlab-control/
 
 ## Status and roadmap
 
-Kernel compatibility was re-verified on DeepSeek Harness `0.2.2-rc.5` by configuration
-recomposition; the live tool surface with MATLAB R2024b, Simulink and Control System Toolbox was
-last confirmed on `0.2.2-rc.3`. This is a minimal first version: model search/batch processing,
+Kernel compatibility was re-verified on DeepSeek Harness `0.3.0-rc.1` against the rc.1 package
+sources (no live mount); the live tool surface with MATLAB R2024b, Simulink and Control System
+Toolbox was last confirmed on `0.2.2-rc.3`. This is a minimal first version: model search/batch processing,
 report export and multi-session MATLAB pooling are intentionally not included yet.
 
 ## License
