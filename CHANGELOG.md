@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.1.5 — 2026-12-18
+
+Kernel compatibility re-verification for DeepSeek Harness `0.3.0-rc.4`.
+
+- Re-checked the two Loader rows against the rc.4 package sources. `@deepseek-ai/dsh-mcp-client`
+  still accepts every key the published patch sets — `transport: stdio`, `serverName`, `command`,
+  `args`, `toolCallTimeoutMs`, `failOnStartupError` (`src/config.ts`, `StdioSchema`) — and
+  `@deepseek-ai/dsh-skill-filesystem` still accepts `providerName`, `includeDefaultRoots`,
+  `customSkillDirs` (`src/index.ts`, `Config`). The rc.4 `dsh-app-boot`
+  `src/plugin-compatibility.ts` evaluates `engines.dsh` with `semver.satisfies(..., {
+  includePrerelease: true })`; both the old `^0.3.0-rc.1` and the new `^0.3.0-rc.4` range accept the
+  installed rc.4 runtime. No runtime row, skill, or manifest key change was needed.
+- Checked the rc.4 installed `docs/upgrade-guide/README.md`: its newest section is `v0.3.0-rc.2`
+  with four entries (`chat-tools`, `computer-use-skill`, `cua-default-enabled`,
+  `cua-native-cleanup`), plus the one `v0.3.0-rc.1` entry (`cua-bundle-retired`). None applies: this
+  configuration-only bundle does not patch the Chat preset or Computer Use settings/providers, does
+  not define a `computer-use` skill, and does not touch the contributor source tree. The installed
+  guide index has no sections for rc.3 or rc.4.
+- `engines.dsh` is now `^0.3.0-rc.4`, following `dsh-version.md`: the running version is the lower
+  bound copied with its prerelease suffix, and `engines.dsh` alone decides compatibility. The old
+  range already accepted rc.4, so this is a declaration update rather than a runtime fix.
+- Live-verified on the installed rc.4 Web host in an isolated `DSH_HOME` on an ephemeral localhost
+  port (the live desktop profile was not used). The bundle was installed by `link:` and auto-added
+  to `dsh.profile.bundles`; the Loader entries `include:mcp-matlab` and
+  `include:matlab-control-skills` were both `active`. The four skills were listed by the
+  `matlab-control` provider and their bodies loaded. The rc.4 MCP client completed a stdio
+  handshake with a local JSON-RPC MCP test double that advertised the same 14 tool names; all
+  `mcp__matlab__*` tools were registered, and a host-level `tools.execute` call to
+  `mcp__matlab__model_check` returned the stub response. Manifest, locale, and icon were read
+  through the installed rc.4 runtime (`readPluginMeta`); package contents were checked with
+  `npm pack --dry-run --json`.
+- Verification limit: the MCP endpoint was a local test double, not the MathWorks MATLAB MCP Server;
+  MATLAB was not started. No real MATLAB/Simulink tool result is claimed for `0.3.0-rc.4`. The
+  installed rc.4 upgrade guide has no sections after `v0.3.0-rc.2`, so rc.3/rc.4 changes were judged
+  from the installed rc.4 package sources and the live mount rather than a later guide.
+- Version bumped to `0.1.5`; both READMEs extended with `0.3.0-rc.4` and updated to describe the new
+  engine range.
+
 ## 0.1.4 — 2026-12-13
 
 Kernel compatibility re-verification for DeepSeek Harness `0.3.0-rc.1`.

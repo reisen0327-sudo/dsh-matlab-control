@@ -1,9 +1,9 @@
 {
   "name": "dsh-matlab-control",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "engines": {
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.3.0-rc.4"
   },
   "description": "MATLAB/Simulink control-engineering assistant for DeepSeek Harness: reuses the MathWorks MATLAB MCP Server (with the Simulink Agentic Toolkit tool registry) and adds Simulink model checks, simulation result summaries, App Designer UI generation, and control-design analysis.",
   "exports": {

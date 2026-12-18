@@ -91,17 +91,17 @@ running `shareMATLABSession()` there.
 
 | Component | Tested versions |
 |---|---|
-| DeepSeek Harness kernel | `0.2.1-rc.5`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-rc.1` |
+| DeepSeek Harness kernel | `0.2.1-rc.5`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-rc.1`, `0.3.0-rc.4` |
 | MATLAB | R2024b (24.2.0.2712019) |
 | Simulink, Control System Toolbox | R2024b |
 | MATLAB MCP Server | v0.13.0 |
 | Simulink Agentic Toolkit registry | 1.0.32 |
 
-The bundle declares `engines.dsh: ^0.3.0-rc.1` and **no** `@deepseek-ai/dsh-*` peer dependencies.
+The bundle declares `engines.dsh: ^0.3.0-rc.4` and **no** `@deepseek-ai/dsh-*` peer dependencies.
 `engines.dsh` alone decides compatibility (peer ranges are ignored while it is present), so a kernel
 outside that range is refused with `incompatible-version` instead of mounting rows whose config keys
 may have changed. Re-verify the two rows against the new kernel's package sources on each bump, then
-widen the range. On a compatible kernel the recovery steps are:
+update the range. On a compatible kernel the recovery steps are:
 
 ```text
 plugin_manager { action: "list_bundles" }                                    # enabled?
@@ -118,6 +118,15 @@ every key the patch sets (`src/config.ts`, `StdioSchema`), `dsh-skill-filesystem
 `providerName`/`includeDefaultRoots`/`customSkillDirs` (`src/index.ts`, `Config`), and the manifest,
 locale and icon still satisfy the rc.1 readers. Live mounting on a desktop profile and a MATLAB tool
 call remain for the user to confirm.
+
+`0.3.0-rc.4` was verified on a live isolated rc.4 Web host (separate `DSH_HOME`, ephemeral localhost
+port, desktop profile untouched): both rows became active, the `matlab-control` provider listed all
+four skills and loaded their bodies, and the rc.4 MCP client handshook with a local stdio MCP test
+double advertising the same 14 tool names. All `mcp__matlab__*` tools registered, and a host-level
+`model_check` call returned the stub response. MATLAB and the MathWorks MATLAB MCP Server were not
+started, so real MATLAB tool results are not claimed for rc.4. The installed rc.4 upgrade guide ends
+at `v0.3.0-rc.2`; none of its four entries (or the single `v0.3.0-rc.1` entry) touches this
+configuration-only bundle.
 
 ## Skills
 
@@ -169,10 +178,11 @@ dsh-matlab-control/
 
 ## Status and roadmap
 
-Kernel compatibility was re-verified on DeepSeek Harness `0.3.0-rc.1` against the rc.1 package
-sources (no live mount); the live tool surface with MATLAB R2024b, Simulink and Control System
-Toolbox was last confirmed on `0.2.2-rc.3`. This is a minimal first version: model search/batch processing,
-report export and multi-session MATLAB pooling are intentionally not included yet.
+Kernel compatibility was verified on DeepSeek Harness `0.3.0-rc.4` against the installed rc.4
+package sources and by a live isolated mount (skills plus MCP test double); the live tool surface
+with MATLAB R2024b, Simulink and Control System Toolbox was last confirmed on `0.2.2-rc.3`. This is
+a minimal first version: model search/batch processing, report export and multi-session MATLAB
+pooling are intentionally not included yet.
 
 ## License
 
