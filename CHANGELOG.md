@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.1.6 — 2026-12-24
+
+Kernel compatibility re-verification for DeepSeek Harness `0.3.0-rc.5`.
+
+- Re-checked the two Loader rows against the installed rc.5 packages. `@deepseek-ai/dsh-mcp-client`
+  still accepts every key the published patch sets — `transport: stdio`, `serverName`, `command`,
+  `args`, `toolCallTimeoutMs`, `failOnStartupError` (`src/config.ts`, `StdioSchema`) — and
+  `@deepseek-ai/dsh-skill-filesystem` still accepts `providerName`, `includeDefaultRoots`,
+  `customSkillDirs` (`src/index.ts`, `Config`). The real rc.5 `Config` schemas resolved the patch
+  rows as before. The rc.5 `dsh-app-boot` `src/plugin-compatibility.ts` still evaluates
+  `engines.dsh` alone with `semver.satisfies(..., { includePrerelease: true })`. With the bundled
+  `semver 7.8.6`, both the old `^0.3.0-rc.4` and the new `^0.3.0-rc.5` ranges accept the installed
+  rc.5 runtime; `^0.3.0-rc.5` now refuses rc.4 and older prereleases while still accepting rc.5,
+  `0.3.0` and `0.3.x` patch releases. `evaluatePluginCompatibility` on rc.5 reports compatible,
+  and on rc.4 reports `engines.dsh: ^0.3.0-rc.5`. No runtime row, skill, or manifest key change
+  was needed.
+- Official rc.5 changes: GitHub release `dsh-v0.3.0-rc.5` (2026-12-23) lists only the PowerShell
+  tool accepting an omitted `description` at execution and the improved status display when a
+  foreground command times out into a background job. The GitHub compare
+  `dsh-v0.3.0-rc.4...dsh-v0.3.0-rc.5` contains 7 commits; apart from the release version bump in
+  package manifests, the changes are `dsh-tool-pwsh` (`src/index.ts`), the `dsh-client-ui-tool`
+  terminal card, tests, docs and snapshots. The MCP client, skill filesystem, package manifest
+  reader and app-boot compatibility `src/` consumed by this configuration-only bundle did not
+  change in that window. The installed rc.5 `docs/upgrade-guide` still ends at `v0.3.0-rc.2`;
+  its rc.1/rc.2 entries (CUA defaults/skill, Chat preset tool list, native build cleanup) do not
+  touch this bundle, and there are no rc.3/rc.4/rc.5 guide sections.
+- `engines.dsh` is now `^0.3.0-rc.5`, following `dsh-version.md` (the lower bound copies the
+  running version with its prerelease suffix). The package's own version is `0.1.6`. Neither the
+  Loader patch nor the four skill bodies changed.
+- Live-verified on the installed rc.5 Web host in an isolated `DSH_HOME` on an ephemeral
+  localhost port (the live desktop profile was not used). The bundle was installed by `link:` and
+  auto-added to `dsh.profile.bundles`; the Loader entries `include:mcp-matlab` and
+  `include:matlab-control-skills` were both `active` (`enabled: true`, fiber state 2), with no
+  failed or pending Loader entries. The `matlab-control` provider listed all four skills and
+  `skills.get()` loaded each body. The rc.5 MCP client completed a stdio handshake with a local
+  JSON-RPC MCP test double advertising the same 14 tool names; all `mcp__matlab__*` tools were
+  registered, and a host-level `tools.execute` call to `mcp__matlab__model_check` returned
+  `isError: false` with the stub response. Manifest, locale and icon were read through the
+  installed rc.5 runtime (`readPluginMeta`, no error); the static contract suite passed 11/11 and
+  `npm pack --dry-run --json` listed `dsh-matlab-control@0.1.6` with 14 files.
+- Verification limit: the MCP endpoint was a local test double, not the MathWorks MATLAB MCP
+  Server; MATLAB was not started. No real MATLAB/Simulink tool result is claimed for
+  `0.3.0-rc.5`; the live MATLAB tool surface was last confirmed on `0.2.2-rc.3`.
+- Version bumped to `0.1.6`; both READMEs gained `0.3.0-rc.5`, the new engine range and a note on
+  the rc.5 isolated mount. The installed copy was synchronized for the four changed tracked files.
+
 ## 0.1.5 — 2026-12-18
 
 Kernel compatibility re-verification for DeepSeek Harness `0.3.0-rc.4`.
