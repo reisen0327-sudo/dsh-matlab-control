@@ -82,16 +82,18 @@ Simulink 的 9 个工具来自官方 [Simulink Agentic Toolkit](https://github.c
 
 | 组件 | 验证过的版本 |
 |---|---|
-| DeepSeek Harness 内核 | `0.2.1-rc.5`、`0.2.2-rc.1`、`0.2.2-rc.3`、`0.2.2-rc.5`、`0.3.0-rc.1`、`0.3.0-rc.4`、`0.3.0-rc.5` |
+| DeepSeek Harness 内核 | `0.2.1-rc.5`、`0.2.2-rc.1`、`0.2.2-rc.3`、`0.2.2-rc.5`、`0.3.0-rc.1`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-rc.1` |
 | MATLAB | R2024b（24.2.0.2712019） |
 | Simulink、Control System Toolbox | R2024b |
 | MATLAB MCP Server | v0.13.0 |
 | Simulink Agentic Toolkit 注册表 | 1.0.32 |
 
-本插件声明 `engines.dsh: ^0.3.0-rc.5`，且不声明 `@deepseek-ai/dsh-*` peerDependencies：存在
+本插件声明 `engines.dsh: ^0.4.0-rc.1`，且不声明 `@deepseek-ai/dsh-*` peerDependencies：存在
 `engines.dsh` 时由它单独决定兼容性（peer 区间被忽略），区间外的内核会以 `incompatible-version`
 被拒绝，而不是挂上两行可能已改名的配置键。每次内核升级都应先按新版包源码复核两行配置，确认后再
-调整区间。内核满足区间时，恢复步骤如下：
+调整区间。在宿主自带 `semver 7.8.6`（`includePrerelease: true`）下，旧的 `^0.3.0-rc.5` 不接受
+`0.4.0-rc.1`，因此 rc.1 安装器会拒绝旧 manifest；`^0.4.0-rc.1` 接受 rc.1、后续 `0.4.0-rc.x`、
+`0.4.0` 与 `0.4.x` 补丁版，拒绝 `0.3.x` 与 `0.5.0-rc.1`。内核满足区间时，恢复步骤如下：
 
 ```text
 plugin_manager { action: "list_bundles" }                                    # 是否 enabled？
@@ -123,6 +125,17 @@ active，`matlab-control` 技能源列出并加载了全部 4 个技能正文，
 本 bundle 使用的 MCP-client 与 skill-filesystem 配置 schema 不变。MATLAB 与 MathWorks MATLAB MCP
 Server 未启动，因此不声称 rc.5 下的真实 MATLAB 工具结果。安装版 rc.5 升级指南仍止于
 `v0.3.0-rc.2`。
+
+0.4.0-rc.1 以同样方式在隔离的 rc.1 Web 宿主上实测（独立 `DSH_HOME`、临时 localhost 端口，未触碰
+desktop profile）：两行 Loader 条目（`include:mcp-matlab`、`include:matlab-control-skills`）均为
+active，`matlab-control` 技能源列出并加载了全部 4 个技能正文，rc.1 的 MCP 客户端与本地的 stdio MCP
+测试替身完成握手（替身声明同样的 14 个工具名），全部 `mcp__matlab__*` 工具注册成功，宿主级
+`model_check` 调用返回了替身响应。rc.1 是一次较大的小版本更新（Cordis 事件选项与 `:` 关联键、
+Agent/SubAgent 重构、移除工具注册表选择器、压缩与辅助模型变化等），但本 bundle 使用的
+MCP-client 与 skill-filesystem 配置 schema 不变，新增升级指南条目也都不触及本纯配置 bundle。
+MATLAB 与 MathWorks MATLAB MCP Server 未启动，因此不声称 rc.1 下的真实 MATLAB 工具结果。安装版 rc.1
+升级指南的章节已覆盖到 `v0.4.0-alpha.3`，其中没有条目触及本 bundle。安装副本已同步变更的四个跟踪
+文件，并通过同样的静态校验与隔离宿主探针。
 
 ## 技能
 
@@ -174,7 +187,7 @@ dsh-matlab-control/
 
 ## 状态与后续
 
-已在隔离的 rc.5 Web 宿主上验证 DeepSeek Harness `0.3.0-rc.5` 的兼容性（实际挂载；技能 + MCP 测试
+已在隔离的 rc.1 Web 宿主上验证 DeepSeek Harness `0.4.0-rc.1` 的兼容性（实际挂载；技能 + MCP 测试
 替身，未启动 MATLAB）；工具面的最近一次实测在 `0.2.2-rc.3`（MATLAB R2024b + Simulink + Control
 System Toolbox）。这是最小可用版本：模型搜索、批处理、报告导出、多 MATLAB 会话池等增强功能暂未包含。
 

@@ -1,5 +1,62 @@
 # Changelog
 
+## 0.1.7 — 2026-12-27
+
+Kernel compatibility re-verification for DeepSeek Harness `0.4.0-rc.1`.
+
+- Re-checked the two Loader rows against the installed rc.1 packages. `@deepseek-ai/dsh-mcp-client`
+  still accepts every key the published patch sets — `transport: stdio`, `serverName`, `command`,
+  `args`, `toolCallTimeoutMs`, `failOnStartupError` (`src/config.ts`, `StdioSchema`) — and
+  `@deepseek-ai/dsh-skill-filesystem` still accepts `providerName`, `includeDefaultRoots`,
+  `customSkillDirs` (`src/index.ts`, `Config`). The real rc.1 `Config` schemas resolved the patch
+  rows as before. The rc.1 `dsh-app-boot` `src/plugin-compatibility.ts` still evaluates
+  `engines.dsh` alone with `semver.satisfies(..., { includePrerelease: true })`. The package now
+  declares `engines.dsh: ^0.4.0-rc.1`; with the bundled `semver 7.8.6` this accepts
+  `0.4.0-rc.1`, `0.4.0-rc.2`, `0.4.0`, `0.4.1-rc.1` and `0.4.1` and refuses `0.3.0-rc.1` through
+  `0.3.0-rc.5`, `0.3.0`, `0.5.0-rc.1` and `0.5.0`. `evaluatePluginCompatibility` on rc.1 reports
+  compatible. The rc.1 installer enforces the range before a link install: the previous `0.1.6`
+  manifest was rejected with `incompatible with dsh 0.4.0-rc.1: requirements
+  {"engines.dsh":"^0.3.0-rc.5"}`, while the updated `0.1.7` manifest installed successfully. No
+  runtime row, skill, or manifest key change was needed.
+- Official rc.1 changes: the GitHub release `dsh-v0.4.0-rc.1` (2026-12-26) summarizes the changes
+  since rc.5 and the compare `dsh-v0.3.0-rc.5...dsh-v0.4.0-rc.1` reports 1125 commits ahead (the
+  API file list holds 300 changed files). The installed rc.1 `docs/upgrade-guide` now adds
+  `v0.3.0-rc.3` (5 items), `v0.3.0-rc.4` (13), `v0.4.0-alpha.1` (12), `v0.4.0-alpha.2` (15) and
+  `v0.4.0-alpha.3` (1); none of those items touches this configuration-only bundle. The rc.1
+  changes are broad (Cordis `EventOptions` and `:` associated keys, Agent/SubAgent refactors,
+  `agent/request-finish`, tool-registry selector removal, compaction and auxiliary-model changes,
+  pi-ai 1.11.0, session search, workspace/Forge changes), but the MCP client config schema, the
+  skill filesystem config schema, the bundle patch reader and the manifest/locale/icon reader
+  consumed here are unchanged in the keys used. The installed copy was synchronized for the four
+  changed tracked files only (`package.json`, `CHANGELOG.md`, `README.md`, `README.zh.md`); its
+  local `cordis.patch.yml` path customization, local skill bodies and extra directories were left
+  untouched, and its `README.md` keeps its existing LF line endings while the canonical copy uses
+  CRLF.
+- Static validation on rc.1: `validate-static.mjs` passes 11/11 checks for both the canonical
+  checkout and the synced install copy (`manifestBasis`, `dshbundlePatchExists`,
+  `enginesDshIsString`, `rc040CompatibilityHostEvaluator`, `semverMatrixIncludePrerelease`,
+  `exportsAndFiles`, `localeMeta`, `icon`, `patchYaml`,
+  `patchRowConfigAcceptedByRC040Schemas`, `skillFrontmatter`). `appBoot.readPluginMeta` returns no
+  error and keeps the bilingual titles, description lengths and icon. `npm pack --dry-run` packs
+  14 files as `dsh-matlab-control@0.1.7` with empty stderr; the package version is `0.1.7`.
+- Live-verified on the installed rc.1 Web host in an isolated `DSH_HOME` on an ephemeral localhost
+  port (desktop profile untouched) for both the canonical checkout and the synced install copy.
+  A verification-only overlay (does not alter the plugin or the installed copy) redirected the two
+  shipped rows at a local test double and inserted an observation-only plugin. Both Loader rows
+  became active (`include:mcp-matlab`, `include:matlab-control-skills`; rc.1 Loader entry count
+  250, no failed or pending entries), the `matlab-control` provider reported four skills with
+  `snapshotComplete: true`, and all four skill bodies loaded (canonical lengths 3064/2994/2768/2080;
+  installed copy lengths 3021/2927/2747/2042 from its local skill files). The rc.1 MCP client
+  completed `server/discover` probe, `initialize`, `notifications/initialized`, `tools/list` and
+  `tools/call` with the local stdio MCP test double; the double advertises the same 14 tool names
+  and all 14 `mcp__matlab__*` tools registered. A host-level `model_check` call returned
+  `isError: false` with the stub's `{"stub":true,"tool":"model_check","arguments":{"note":"rc040-host-probe"}}`
+  response (installed copy: same with the same note). The test double is not the MathWorks MATLAB
+  MCP Server; MATLAB was not started, so no real MATLAB/Simulink tool result is claimed for
+  `0.4.0-rc.1`. The live MATLAB tool surface was last confirmed on `0.2.2-rc.3`. The isolated
+  launcher logs carry only `token=<redacted>`, and the generated isolated credentials file was
+  removed.
+
 ## 0.1.6 — 2026-12-24
 
 Kernel compatibility re-verification for DeepSeek Harness `0.3.0-rc.5`.
